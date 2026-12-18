@@ -1,0 +1,125 @@
+<section *ngIf="view === 'month'" class="content calendar-content">
+  <div class="greeting-row">
+    <div><div class="eyebrow">YOUR TIME, YOUR WAY</div><h1>Make room on the calendar.</h1>
+      <p class="page-subtitle">Plan ahead, or wander back through what you’ve done.</p></div>
+    <button class="button button-primary add-button" (click)="showAddForm = true"><span>＋</span> Plan an activity</button>
+  </div>
+
+  <app-todo-form *ngIf="showAddForm"
+    [initialPeriod]="initialPeriod"
+    [initialDate]="selectedDate"
+    heading="What would you like to plan?"
+    eyebrow="ADD TO YOUR CALENDAR"
+    (submitted)="addTodo($event)"
+    (cancelled)="showAddForm = false">
+  </app-todo-form>
+
+  <div class="calendar-layout">
+    <section class="calendar-panel">
+      <div class="calendar-toolbar">
+        <div><span class="eyebrow">YOUR MONTH</span><h2>{{ monthLabel() }}</h2></div>
+        <div class="month-controls">
+          <button class="icon-button month-arrow" aria-label="Previous month" (click)="changeMonth(-1)">‹</button>
+          <button class="button button-quiet today-button" (click)="goToToday()">Today</button>
+          <button class="icon-button month-arrow" aria-label="Next month" (click)="changeMonth(1)">›</button>
+        </div>
+      </div>
+      <div class="calendar-grid calendar-weekdays">
+        <span *ngFor="let day of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']">{{ day }}</span>
+      </div>
+      <div class="calendar-grid calendar-days">
+        <button *ngFor="let cell of cells" class="calendar-day"
+          [class.outside-month]="!cell.inMonth" [class.selected]="selectedDate === cell.key"
+          [class.today]="cell.key === facade.todayKey" (click)="selectDate(cell.key)"
+          [attr.aria-label]="formatDate(cell.key)">
+          <span>{{ cell.day }}</span>
+          <span class="day-markers">
+            <i *ngIf="cell.hasTodos" class="todo-marker"></i>
+            <i *ngIf="cell.hasCompletions" class="done-marker"></i>
+          </span>
+        </button>
+      </div>
+      <div class="calendar-legend"><span><i class="todo-marker"></i> Planned</span><span><i class="done-marker"></i> Achieved</span></div>
+    </section>
+
+    <aside class="day-panel">
+      <div class="day-panel-head"><span class="eyebrow">DAY AT A GLANCE</span>
+        <h2>{{ selectedDateLabel() }}</h2>
+        <p>{{ selectedTodos.length ? selectedTodos.length + (selectedTodos.length === 1 ? ' activity' : ' activities') + ' on this day' : 'A clear page is a lovely thing.' }}</p>
+      </div>
+      <div *ngIf="selectedTodos.length; else noCalendarTodos" class="day-todos">
+        <app-todo-item *ngFor="let todo of selectedTodos" [todo]="todo" [compact]="true"
+          (completed)="toggleTodo(todo)" (scheduleChanged)="updateSchedule(todo, $event)">
+        </app-todo-item>
+      </div>
+      <ng-template #noCalendarTodos><div class="day-empty"><span>☼</span><p>Nothing planned here yet.</p></div></ng-template>
+      <button class="button button-outline day-add" (click)="showAddForm = true">＋ Add something to this day</button>
+      <button class="button button-quiet day-view-button" (click)="openDayView()">Open detailed day view <span>↗</span></button>
+      <div class="past-note" *ngIf="selectedDate < facade.todayKey"><span>↶</span> Looking back — completed items stay here.</div>
+    </aside>
+  </div>
+</section>
+
+<section *ngIf="view === 'day'" class="content day-calendar-content">
+  <div class="greeting-row day-view-heading">
+    <div>
+      <div class="eyebrow">YOUR DAY, IN DETAIL</div>
+      <h1>{{ selectedDateLabel() }}</h1>
+      <p class="page-subtitle">{{ monthLabel() }} · a full-day schedule</p>
+    </div>
+    <div class="day-view-actions">
+      <button class="button button-outline" (click)="openMonthView()">‹ Back to month</button>
+      <button class="button button-primary" (click)="showAddForm = true"><span>＋</span> Plan an activity</button>
+    </div>
+  </div>
+
+  <app-todo-form *ngIf="showAddForm"
+    [initialPeriod]="initialPeriod"
+    [initialDate]="selectedDate"
+    heading="What would you like to plan?"
+    eyebrow="ADD TO YOUR CALENDAR"
+    (submitted)="addTodo($event)"
+    (cancelled)="showAddForm = false">
+  </app-todo-form>
+
+  <section class="day-schedule-panel">
+    <div class="day-schedule-header">
+      <div><span class="eyebrow">ACTIVITIES</span><h2>{{ selectedDateLabel() }}</h2></div>
+      <div class="day-switcher">
+        <button class="icon-button month-arrow" aria-label="Previous day" (click)="changeDay(-1)">‹</button>
+        <button class="button button-quiet today-button" (click)="goToToday()">Today</button>
+        <button class="icon-button month-arrow" aria-label="Next day" (click)="changeDay(1)">›</button>
+      </div>
+    </div>
+
+    <section class="all-day-section">
+      <h3>All day <span>{{ allDayActivities.length }}</span></h3>
+      <div *ngIf="allDayActivities.length; else noAllDay" class="day-todos">
+        <app-todo-item *ngFor="let todo of allDayActivities" [todo]="todo" [compact]="true"
+          (completed)="toggleTodo(todo)" (scheduleChanged)="updateSchedule(todo, $event)">
+        </app-todo-item>
+      </div>
+      <ng-template #noAllDay><p class="schedule-empty">No all-day activities.</p></ng-template>
+    </section>
+
+    <div class="hour-timeline">
+      <div *ngFor="let hour of hours" class="hour-row">
+        <time>{{ hourLabel(hour) }}</time>
+        <div class="hour-activities">
+          <app-todo-item *ngFor="let todo of activitiesAtHour(hour)" [todo]="todo" [compact]="true"
+            (completed)="toggleTodo(todo)" (scheduleChanged)="updateSchedule(todo, $event)">
+          </app-todo-item>
+        </div>
+      </div>
+    </div>
+
+    <section *ngIf="completedOnDate.length" class="completed-day-section">
+      <h3>Completed on this day <span>{{ completedOnDate.length }}</span></h3>
+      <div class="day-todos">
+        <app-todo-item *ngFor="let todo of completedOnDate" [todo]="todo" [compact]="true"
+          (completed)="toggleTodo(todo)" (scheduleChanged)="updateSchedule(todo, $event)">
+        </app-todo-item>
+      </div>
+    </section>
+  </section>
+</section>

@@ -1,0 +1,72 @@
+<article class="todo-card" *ngIf="!compact" [class.attention-card]="attention">
+  <button class="check-button" [class.checked]="!!todo.completedAt" aria-label="Mark complete" (click)="completed.emit()">
+    <span *ngIf="todo.completedAt">✓</span>
+  </button>
+  <div class="todo-main">
+    <div class="todo-title-row">
+      <h3>{{ todo.title }}</h3>
+      <span *ngIf="attention" class="attention-badge"><span>!</span> {{ attentionText }}</span>
+    </div>
+    <div class="todo-meta">
+      <span class="category-pill" [ngClass]="categoryClass(todo.category)">
+        <span>{{ categoryIcon(todo.category) }}</span>{{ todo.category }}
+      </span>
+      <span class="meta-separator">·</span>
+      <span>{{ ageText }}</span>
+      <span *ngIf="todo.plannedDate" class="date-chip" [class.past-date]="todo.plannedDate < todayKey">
+        <span>▦</span> {{ formatDate(todo.plannedDate) }}
+        <span class="time-chip">{{ todo.allDay ? 'All day' : todo.startTime + '–' + todo.endTime }}</span>
+      </span>
+    </div>
+  </div>
+  <div class="todo-controls">
+    <select class="move-select" [ngModel]="todo.period" (ngModelChange)="moved.emit($event)" [attr.aria-label]="'Move ' + todo.title">
+      <option *ngFor="let period of periods" [ngValue]="period">{{ periodLabel(period) }}</option>
+    </select>
+    <label class="mini-date" [attr.aria-label]="'Set calendar date for ' + todo.title">
+      <span>▦</span>
+      <input type="date" [ngModel]="todo.plannedDate || ''" (ngModelChange)="dateChanged.emit($event || null)">
+    </label>
+    <details *ngIf="todo.plannedDate" class="schedule-editor">
+      <summary [attr.aria-label]="'Edit activity time for ' + todo.title">◷</summary>
+      <div class="schedule-editor-panel">
+        <label class="all-day-toggle">
+          <input type="checkbox" [ngModel]="editAllDay" (ngModelChange)="updateAllDay($event)">
+          <span>All day</span>
+        </label>
+        <ng-container *ngIf="!editAllDay">
+          <label class="time-field">From <input type="time" [(ngModel)]="editStartTime" required></label>
+          <label class="time-field">To <input type="time" [(ngModel)]="editEndTime" required></label>
+        </ng-container>
+        <button class="button button-primary schedule-save" [disabled]="!scheduleIsValid" (click)="saveSchedule()">Save time</button>
+      </div>
+    </details>
+    <button class="icon-button delete-button" [attr.aria-label]="'Delete ' + todo.title" (click)="deleted.emit()">×</button>
+  </div>
+</article>
+
+<article class="day-todo" *ngIf="compact" [class.is-complete]="!!todo.completedAt">
+  <button class="check-button small-check" [class.checked]="!!todo.completedAt" (click)="completed.emit()"
+    [attr.aria-label]="todo.completedAt ? 'Mark incomplete' : 'Mark complete'">
+    <span *ngIf="todo.completedAt">✓</span>
+  </button>
+  <div><h3>{{ todo.title }}</h3><span class="day-todo-category" [ngClass]="categoryClass(todo.category)">{{ todo.category }}</span></div>
+  <div class="day-todo-time">
+    <span>{{ todo.allDay ? 'All day' : todo.startTime + '–' + todo.endTime }}</span>
+    <details *ngIf="todo.plannedDate" class="schedule-editor">
+      <summary [attr.aria-label]="'Edit activity time for ' + todo.title">Edit</summary>
+      <div class="schedule-editor-panel">
+        <label class="all-day-toggle">
+          <input type="checkbox" [ngModel]="editAllDay" (ngModelChange)="updateAllDay($event)">
+          <span>All day</span>
+        </label>
+        <ng-container *ngIf="!editAllDay">
+          <label class="time-field">From <input type="time" [(ngModel)]="editStartTime" required></label>
+          <label class="time-field">To <input type="time" [(ngModel)]="editEndTime" required></label>
+        </ng-container>
+        <button class="button button-primary schedule-save" [disabled]="!scheduleIsValid" (click)="saveSchedule()">Save time</button>
+      </div>
+    </details>
+  </div>
+  <span *ngIf="todo.completedAt" class="completed-check">✓</span>
+</article>

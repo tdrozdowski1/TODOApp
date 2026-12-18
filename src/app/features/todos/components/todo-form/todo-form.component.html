@@ -1,0 +1,41 @@
+<div class="add-card">
+  <div class="add-card-heading">
+    <div><span class="eyebrow">{{ eyebrow }}</span><h2>{{ heading }}</h2></div>
+    <button class="icon-button close-button" aria-label="Close form" (click)="cancelled.emit()">×</button>
+  </div>
+  <form (ngSubmit)="submit()" class="todo-form">
+    <label class="sr-only" for="todo-title">Todo title</label>
+    <input id="todo-title" class="title-input" name="title" [(ngModel)]="draftTitle"
+      placeholder="Write it down, get it out of your head…" maxlength="180" required autofocus>
+    <div class="form-controls">
+      <label class="field-select"><span class="field-icon">✳</span>
+        <select name="category" [(ngModel)]="draftCategory" aria-label="Category">
+          <option *ngFor="let category of categories" [ngValue]="category">{{ category }}</option>
+        </select>
+      </label>
+      <label class="field-select"><span class="field-icon">↗</span>
+        <select name="period" [(ngModel)]="draftPeriod" aria-label="Planning horizon">
+          <option *ngFor="let period of periods" [ngValue]="period">{{ periodLabel(period) }}</option>
+        </select>
+      </label>
+      <label class="date-field"><span class="field-icon">▦</span>
+        <input type="date" name="plannedDate" [ngModel]="draftDate" (ngModelChange)="updateDate($event)" aria-label="Put on calendar">
+      </label>
+      <div class="form-actions">
+        <button type="button" class="button button-quiet" (click)="cancelled.emit()">Cancel</button>
+        <button type="submit" class="button button-primary" [disabled]="!draftTitle.trim() || !scheduleIsValid">Add todo <span>↗</span></button>
+      </div>
+    </div>
+    <div *ngIf="draftDate" class="schedule-fields">
+      <label class="all-day-toggle">
+        <input type="checkbox" name="allDay" [ngModel]="draftAllDay" (ngModelChange)="updateAllDay($event)">
+        <span>All day</span>
+      </label>
+      <ng-container *ngIf="!draftAllDay">
+        <label class="time-field">From <input type="time" name="startTime" [(ngModel)]="draftStartTime" required></label>
+        <label class="time-field">To <input type="time" name="endTime" [(ngModel)]="draftEndTime" required></label>
+        <span *ngIf="!scheduleIsValid" class="schedule-error">Choose a valid time range.</span>
+      </ng-container>
+    </div>
+  </form>
+</div>

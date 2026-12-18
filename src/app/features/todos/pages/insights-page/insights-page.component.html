@@ -1,0 +1,65 @@
+<section class="content insights-content">
+  <div class="greeting-row">
+    <div><div class="eyebrow">NOTICE HOW FAR YOU’VE COME</div><h1>Your progress, in perspective.</h1>
+      <p class="page-subtitle">A little reflection on the things you’ve made happen.</p></div>
+  </div>
+
+  <section class="weekly-summary">
+    <div class="summary-copy">
+      <span class="eyebrow light-eyebrow">A MOMENT TO LOOK BACK</span>
+      <h2>Your week, well spent.</h2>
+      <p>{{ completedThisWeek.length ? 'Every checked-off thing is a promise you kept to yourself.' : 'The week is still unfolding. Every small step will find its place.' }}</p>
+      <div class="summary-total"><strong>{{ completedThisWeek.length }}</strong><span>thing{{ completedThisWeek.length === 1 ? '' : 's' }} completed this week</span></div>
+    </div>
+    <div class="summary-art" aria-hidden="true"><div class="sun-disc"></div><div class="sun-orbit orbit-one"></div><div class="sun-orbit orbit-two"></div><span>✳</span></div>
+  </section>
+
+  <div class="stats-header">
+    <div><h2>Your stats</h2><p>Every bit of progress deserves to be counted.</p></div>
+    <div class="segmented-control" aria-label="Choose stats timeframe">
+      <button *ngFor="let option of statsPeriods" [class.active]="statsPeriod === option" (click)="statsPeriod = option">
+        {{ option === 'day' ? 'Day' : option === 'week' ? 'Week' : option === 'month' ? 'Month' : 'Year' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <article class="stat-card stat-primary">
+      <div class="stat-card-top"><span>COMPLETED {{ statsLabel | uppercase }}</span><span class="stat-icon">✓</span></div>
+      <div class="stat-value">{{ completedForStats.length }}</div>
+      <p>{{ completedForStats.length ? 'A lovely amount of follow-through.' : 'Your next win is still ahead.' }}</p>
+      <div class="stat-sparkline"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-card-top"><span>AREAS TOUCHED</span><span class="stat-icon lavender">✳</span></div>
+      <div class="stat-value">{{ completionCategories.length }}</div>
+      <p>{{ completionCategories.length ? 'Different parts of life, all moving forward.' : 'Your wins will show up across your life here.' }}</p>
+      <div class="category-stacks"><span *ngFor="let item of completionCategories.slice(0, 5)" [ngClass]="categoryClass(item.name)" [title]="item.name"></span></div>
+    </article>
+  </div>
+
+  <div class="insights-columns">
+    <section class="achievement-panel">
+      <div class="panel-heading"><div><span class="eyebrow">A GOOD WEEK</span><h2>What you achieved</h2></div>
+        <span class="week-range">This week</span></div>
+      <div *ngIf="completedThisWeek.length; else noAchievements" class="achievement-list">
+        <article *ngFor="let todo of completedThisWeek" class="achievement-row">
+          <span class="achievement-check">✓</span>
+          <div><h3>{{ todo.title }}</h3><span>{{ todo.category }} <i>·</i> {{ formatDate(todo.completedAt) }}</span></div>
+        </article>
+      </div>
+      <ng-template #noAchievements><div class="achievement-empty"><span>✳</span><p>No checkmarks yet this week. There’s still time, and no pressure.</p></div></ng-template>
+    </section>
+    <section class="category-panel">
+      <div class="panel-heading"><div><span class="eyebrow">LIFE IN BALANCE</span><h2>By area</h2></div></div>
+      <div *ngIf="completionCategories.length; else noCategoryStats" class="category-stat-list">
+        <div *ngFor="let item of completionCategories" class="category-stat">
+          <div class="category-stat-label"><span class="category-symbol" [ngClass]="categoryClass(item.name)">{{ categoryIcon(item.name) }}</span><span>{{ item.name }}</span><strong>{{ item.count }}</strong></div>
+          <div class="category-track"><span [ngClass]="categoryClass(item.name)" [style.width.%]="(item.count / completedForStats.length) * 100"></span></div>
+        </div>
+      </div>
+      <ng-template #noCategoryStats><div class="achievement-empty"><span>♡</span><p>Your wins will appear here, sorted by the areas they nurture.</p></div></ng-template>
+    </section>
+  </div>
+  <div class="bottom-note"><span>☼</span> You’re allowed to be proud of the small things.</div>
+</section>

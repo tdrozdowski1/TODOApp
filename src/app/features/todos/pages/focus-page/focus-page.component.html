@@ -1,0 +1,48 @@
+<section class="content focus-content">
+  <div class="greeting-row">
+    <div>
+      <div class="eyebrow">YOUR SPACE, AT YOUR PACE</div>
+      <h1>{{ facade.selectedPeriod === 'today' ? 'A good day starts here.' : periodLabel(facade.selectedPeriod) + ', in view.' }}</h1>
+      <p class="page-subtitle">{{ periodHint(facade.selectedPeriod) }}. Keep what matters close.</p>
+    </div>
+    <button class="button button-primary add-button" (click)="showAddForm = true"><span>＋</span> Add a todo</button>
+  </div>
+
+  <div class="focus-strip">
+    <div class="focus-strip-icon">✳</div>
+    <div>
+      <strong>{{ visibleTodos.length ? visibleTodos.length + ' things on your ' + periodLabel(facade.selectedPeriod).toLowerCase() + ' list' : 'A little breathing room' }}</strong>
+      <span>{{ visibleTodos.length ? 'You don’t have to do it all at once.' : 'Add something when you’re ready. There’s no rush.' }}</span>
+    </div>
+  </div>
+
+  <app-todo-form *ngIf="showAddForm"
+    [initialPeriod]="facade.selectedPeriod"
+    (submitted)="addTodo($event)"
+    (cancelled)="showAddForm = false">
+  </app-todo-form>
+
+  <div class="list-heading">
+    <div><h2>{{ facade.selectedCategory === 'All' ? 'Your list' : facade.selectedCategory }}</h2><span>{{ visibleTodos.length }} open</span></div>
+    <div class="sort-hint"><span class="attention-sample">!</span> Long-waiting items rise to the top</div>
+  </div>
+
+  <div *ngIf="visibleTodos.length; else emptyList" class="todo-list">
+    <app-todo-item *ngFor="let todo of visibleTodos"
+      [todo]="todo" [todayKey]="facade.todayKey" [attention]="needsAttention(todo)"
+      [attentionText]="attentionLabel(todo)" [ageText]="ageLabel(todo)"
+      (completed)="toggleTodo(todo)" (moved)="moveTodo(todo, $event)"
+      (dateChanged)="updateTodoDate(todo, $event)" (scheduleChanged)="updateSchedule(todo, $event)"
+      (deleted)="deleteTodo(todo)">
+    </app-todo-item>
+  </div>
+  <ng-template #emptyList>
+    <div class="empty-state">
+      <div class="empty-illustration"><span>✳</span></div>
+      <h3>This space is yours.</h3>
+      <p>No todos in this list yet. Add one, or move something here when it feels right.</p>
+      <button class="button button-outline" (click)="showAddForm = true">＋ Add your first todo</button>
+    </div>
+  </ng-template>
+  <div class="bottom-note"><span>☼</span> Progress is personal. A small step counts.</div>
+</section>

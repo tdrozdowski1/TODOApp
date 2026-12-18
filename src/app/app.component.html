@@ -1,0 +1,68 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" (click)="$event.preventDefault(); setPage('focus')">
+      <span class="brand-mark">d</span>
+      <span>daymark<span class="brand-period">.</span></span>
+    </a>
+
+    <div class="workspace-label">YOUR SPACE</div>
+    <nav class="primary-nav" aria-label="Main navigation">
+      <button class="nav-link" [class.active]="page === 'focus'" (click)="setPage('focus')">
+        <span class="nav-icon">◷</span><span>My focus</span>
+      </button>
+      <button class="nav-link" [class.active]="page === 'calendar'" (click)="setPage('calendar')">
+        <span class="nav-icon">▦</span><span>Calendar</span>
+      </button>
+      <button class="nav-link" [class.active]="page === 'insights'" (click)="setPage('insights')">
+        <span class="nav-icon">↗</span><span>Insights</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-divider"></div>
+    <div class="workspace-label">YOUR HORIZON</div>
+    <nav class="period-nav" aria-label="Planning horizon">
+      <button *ngFor="let period of periods"
+        class="period-link"
+        [class.active]="page === 'focus' && facade.selectedPeriod === period"
+        (click)="selectPeriod(period)">
+        <span class="period-dot" [class]="'period-dot ' + period"></span>
+        <span>{{ periodLabel(period) }}</span>
+        <span class="nav-count">{{ facade.countForPeriod(period) }}</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-divider category-divider"></div>
+    <div class="workspace-label">AREAS OF LIFE</div>
+    <nav class="category-nav" aria-label="Filter by category">
+      <button class="category-link" [class.active]="facade.selectedCategory === 'All'" (click)="selectCategory('All')">
+        <span class="category-symbol all-symbol">✦</span><span>All areas</span>
+      </button>
+      <button *ngFor="let category of categories" class="category-link"
+        [class.active]="facade.selectedCategory === category"
+        (click)="selectCategory(category)">
+        <span class="category-symbol" [ngClass]="categoryClass(category)">{{ categoryIcon(category) }}</span>
+        <span>{{ category }}</span>
+        <span class="nav-count">{{ facade.countForCategory(category) }}</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="quote-mark">“</div>
+      <p>Small steps, taken consistently, add up to a life you love.</p>
+      <span>A GENTLE REMINDER</span>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="mobile-brand"><span class="brand-mark">d</span> daymark<span class="brand-period">.</span></div>
+      <div class="topbar-date"><span class="date-spark">✳</span> {{ formattedToday }}</div>
+      <button class="avatar" aria-label="Your profile">T</button>
+    </header>
+
+    <div *ngIf="facade.errorMessage" class="save-error" role="alert">{{ facade.errorMessage }}</div>
+    <app-focus-page [hidden]="page !== 'focus'"></app-focus-page>
+    <app-calendar-page [hidden]="page !== 'calendar'"></app-calendar-page>
+    <app-insights-page [hidden]="page !== 'insights'"></app-insights-page>
+  </main>
+</div>
