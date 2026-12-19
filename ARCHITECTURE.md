@@ -29,6 +29,17 @@ Keep code close to its feature. Add a `shared/` area only when a UI component is
 - **Technical services:** Isolate browser and infrastructure concerns such as storage, HTTP, time, and ID generation.
 - **Components:** Pages compose the feature UI. Smaller components render data and emit user actions; they do not persist data or implement domain rules.
 
+## Component test-first standard
+
+For every new or modified Angular component, write focused unit tests before changing the component implementation:
+
+1. Cover the component's responsibility, relevant inputs and outputs, and important user interactions.
+2. Run the new tests first and confirm they fail for the expected reason.
+3. Implement the smallest change that satisfies the tests, then rerun the tests and the relevant project checks.
+4. Use end-to-end tests selectively for critical user journeys; they complement rather than replace component unit tests.
+
+Follow the test framework and conventions already established in the project. If no test runner is configured, add the smallest suitable Angular test setup first, then write and run the failing tests before implementing the component change. Do not silently skip component tests.
+
 ## Modeling decisions
 
 - Keep a todo's planning horizon (`today`, `week`, `month`, `year`, or `backlog`) separate from its optional calendar date.
@@ -40,6 +51,6 @@ Keep code close to its feature. Add a `shared/` area only when a UI component is
 
 ## Current implementation and next step
 
-The app now follows this structure. The root component is a navigation shell; todo state and actions live in the feature facade; queries and domain rules are separate; local storage is an adapter behind the repository contract.
+The app now follows this structure. The root component is a navigation shell; todo state and actions live in the feature facade; queries and domain rules are separate; local storage is an adapter behind the repository contract. A test runner is not currently configured, so the first component implementation task must establish a minimal Angular test setup before applying the component test-first standard above.
 
 The calendar page offers a month view and a separate in-app day schedule with hourly rows, an all-day section, and completed activities. The initial local-storage adapter still reads and writes a browser-local list. When a backend is introduced, add an API repository and any needed API DTO mapping without moving network concerns into the domain or page components.
