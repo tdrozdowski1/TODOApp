@@ -53,6 +53,16 @@
             }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "polyfills": ["zone.js", "zone.js/testing"],
+            "assets": [],
+            "styles": ["src/styles.css", "src/app/app.css"],
+            "scripts": []
+          }
         }
       }
     }

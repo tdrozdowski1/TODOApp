@@ -38,7 +38,19 @@ For every new or modified Angular component, write focused unit tests before cha
 3. Implement the smallest change that satisfies the tests, then rerun the tests and the relevant project checks.
 4. Use end-to-end tests selectively for critical user journeys; they complement rather than replace component unit tests.
 
-Follow the test framework and conventions already established in the project. If no test runner is configured, add the smallest suitable Angular test setup first, then write and run the failing tests before implementing the component change. Do not silently skip component tests.
+Follow the test framework and conventions already established in the project. This repository uses the Angular CLI Karma/Jasmine runner; run the component suite with `npm test`. In a workspace without a configured runner, add the smallest suitable test setup before component implementation. Do not silently skip component tests.
+
+## Service test-first standard
+
+For every new or modified service in the domain, application, data-access, or technical layer, write focused unit tests before changing the service implementation:
+
+1. Cover the service's main public behavior and its important interactions with dependencies. Prefer fakes or mocks at layer boundaries so tests do not depend on Angular UI, browser storage, or a live network.
+2. Run the new tests first and confirm they fail for the expected reason.
+3. Implement the smallest change that satisfies the tests, then rerun the tests and relevant project checks.
+4. Focus on the main use cases; add error or edge-case tests when they are important to the service contract rather than aiming for exhaustive path coverage.
+5. A purely delegating or stateless wrapper with no behavior of its own may be exempt only when the reason is stated in the change.
+
+Do not silently skip service tests. Apply this standard to services and service-like classes in all four layers, including domain, application, data-access, and technical services.
 
 ## Modeling decisions
 
@@ -51,6 +63,6 @@ Follow the test framework and conventions already established in the project. If
 
 ## Current implementation and next step
 
-The app now follows this structure. The root component is a navigation shell; todo state and actions live in the feature facade; queries and domain rules are separate; local storage is an adapter behind the repository contract. A test runner is not currently configured, so the first component implementation task must establish a minimal Angular test setup before applying the component test-first standard above.
+The app now follows this structure. The root component is a navigation shell; todo state and actions live in the feature facade; queries and domain rules are separate; local storage is an adapter behind the repository contract. The Angular CLI Karma/Jasmine runner is configured, and `npm test` runs the component suite. Apply the component and service test-first standards above to future changes.
 
 The calendar page offers a month view and a separate in-app day schedule with hourly rows, an all-day section, and completed activities. The initial local-storage adapter still reads and writes a browser-local list. When a backend is introduced, add an API repository and any needed API DTO mapping without moving network concerns into the domain or page components.
